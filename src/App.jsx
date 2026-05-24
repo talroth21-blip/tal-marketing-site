@@ -48,6 +48,13 @@ function Navbar() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  // Close menu on resize to desktop
+  useEffect(() => {
+    const onResize = () => { if (window.innerWidth > 900) setOpen(false) }
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
+
   const links = [
     { label: 'בית', href: '#hero' },
     { label: 'שירותים', href: '#services' },
@@ -62,46 +69,71 @@ function Navbar() {
   }
 
   return (
-    <nav className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
-      <div className="navbar__inner">
-        <div className="navbar__logo" onClick={() => scrollTo('#hero')}>
-          <span className="logo-tr">TR</span>
-          <span className="logo-text">Marketing</span>
-        </div>
-        <ul className="navbar__links">
-          {links.map(l => (
-            <li key={l.label}>
-              <button onClick={() => scrollTo(l.href)} className="nav-link">{l.label}</button>
-            </li>
-          ))}
-        </ul>
-        <button className="btn btn--gold navbar__cta" onClick={() => scrollTo('#contact')}>
-          בואו נדבר
-        </button>
-        <button className="navbar__burger" onClick={() => setOpen(o => !o)}>
-          {open ? <X size={22} /> : <Menu size={22} />}
-        </button>
-      </div>
-      <AnimatePresence>
-        {open && (
-          <motion.div
-            className="navbar__mobile"
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-          >
+    <>
+      <nav className={`navbar ${scrolled ? 'navbar--scrolled' : ''}`}>
+        <div className="navbar__inner">
+          {/* Logo — always visible */}
+          <div className="navbar__logo" onClick={() => scrollTo('#hero')}>
+            <span className="logo-tr">TR</span>
+            <span className="logo-text">Marketing</span>
+          </div>
+
+          {/* Desktop links */}
+          <ul className="navbar__links">
             {links.map(l => (
-              <button key={l.label} onClick={() => scrollTo(l.href)} className="nav-link nav-link--mobile">
-                {l.label}
-              </button>
+              <li key={l.label}>
+                <button onClick={() => scrollTo(l.href)} className="nav-link">{l.label}</button>
+              </li>
             ))}
-            <button className="btn btn--gold w-full mt-8" onClick={() => scrollTo('#contact')}>
+          </ul>
+
+          {/* Desktop CTA */}
+          <button className="btn btn--gold navbar__cta" onClick={() => scrollTo('#contact')}>
+            בואו נדבר
+          </button>
+
+          {/* Mobile: CTA (small) + burger — both always in the row */}
+          <div className="navbar__mobile-actions">
+            <button className="btn btn--gold navbar__mobile-cta" onClick={() => scrollTo('#contact')}>
               בואו נדבר
             </button>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </nav>
+            <button
+              className="navbar__burger"
+              onClick={() => setOpen(o => !o)}
+              aria-label="תפריט"
+              aria-expanded={open}
+            >
+              {open ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile dropdown */}
+        <AnimatePresence>
+          {open && (
+            <motion.div
+              className="navbar__mobile-menu"
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: 'auto' }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.22, ease: 'easeInOut' }}
+            >
+              <div className="navbar__mobile-menu-inner">
+                {links.map(l => (
+                  <button
+                    key={l.label}
+                    onClick={() => scrollTo(l.href)}
+                    className="nav-link nav-link--mobile"
+                  >
+                    {l.label}
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </nav>
+    </>
   )
 }
 
@@ -233,29 +265,14 @@ function Services() {
 /* ── Pricing ── */
 const plans = [
   {
-    name: 'מסלול בסיסי',
-    tag: 'כניסה לעולם הלידים',
-    desc: 'אידיאלי לעסקים קטנים שרוצים להתחיל לייצר לידים ולבחון את הפוטנציאל.',
-    features: [
-      'ניהול קמפיין ממומן אחד',
-      'דוח ביצועים חודשי',
-      'אסטרטגיה שיווקית ראשונית',
-      'תמיכה בווטסאפ',
-      'עד 2 שעות ייעוץ',
-    ],
-    highlighted: false,
-    cta: 'התחל עכשיו',
-  },
-  {
     name: 'מסלול מדרגות',
     tag: 'הבחירה הפופולרית',
     desc: 'הפופולרי ביותר — מלא, מקיף ומותאם לצמיחה אמיתית ומהירה.',
     features: [
       'ניהול 3 קמפיינים מלאים',
-      'דוחות שבועיים + וידאו הסבר',
+      'דוחות שבועיים מפורטים',
       'אסטרטגיה + תוכן חודשי',
       'ליווי אישי שוטף',
-      'ניהול CRM ומעקב לידים',
       'אופטימיזציה שוטפת',
     ],
     highlighted: true,
@@ -265,14 +282,15 @@ const plans = [
   {
     name: 'מסלול פרימיום',
     tag: 'שיווק ברמה הכי גבוהה',
-    desc: 'פתרון מלא לעסקים שרוצים לדמינאנט את השוק ולהוביל את הענף.',
+    desc: 'פתרון מלא לעסקים שרוצים להוביל את הענף ולשלוט בשוק.',
     features: [
       'כל מה שב"מסלול מדרגות"',
       'בניית משפכי מכירה מלאים',
       'פרסום ממומן + אורגני',
-      'מנהל שיווק חיצוני (CMO)',
       'ייעוץ אסטרטגי שוטף',
       'עדיפות תמיכה 24/7',
+      'חבילות תוכן מוזלות',
+      'יום צילום במחיר מוזל',
     ],
     highlighted: false,
     cta: 'בואו נדבר',
@@ -485,7 +503,7 @@ function WhatIsLead() {
           </motion.div>
           <motion.div variants={fadeUp} className="lead-section__cards">
             {[
-              { num: '₪200-800', label: 'עלות ממוצעת לליד עם פרסום נכון' },
+              { num: '₪20-100', label: 'עלות ממוצעת לליד עם פרסום נכון' },
               { num: '30–60%', label: 'שיעור סגירה עם ליד חם + מעקב מסודר' },
               { num: '5X', label: 'תשואה ממוצעת על תקציב פרסום מנוהל' },
             ].map((item, i) => (
@@ -660,7 +678,7 @@ function Contact() {
               className="btn btn--gold btn--lg w-full"
               disabled={status === 'submitting'}
             >
-              {status === 'submitting' ? 'שולח...' : 'שלח הודעה'}
+              {status === 'submitting' ? 'שולח...' : 'השאירו פרטים'}
               {status === 'idle' && <ArrowLeft size={18} />}
             </button>
           </motion.form>
