@@ -21,18 +21,33 @@
   --radius-sm:   10px;
   --radius-lg:   24px;
   --transition:  0.28s cubic-bezier(0.4,0,0.2,1);
+  --font-display: 'Rubik', 'Arial Hebrew', Arial, sans-serif;
+  --font-body:    'Heebo', 'Segoe UI', 'Arial Hebrew', Arial, sans-serif;
 }
 
 /* ── Typography ───────────────────────────────── */
 html { font-size: 16px; scroll-behavior: smooth; }
 
 body {
-  font-family: 'Segoe UI', 'Arial Hebrew', 'Arial', sans-serif;
+  font-family: var(--font-body);
   direction: rtl;
   color: var(--text);
   background: var(--bg);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
+}
+
+/* ── Display font on all main headings ──────── */
+.hero__title,
+.section-title,
+.pricing-card__name,
+.contact-info__title,
+.service-card__title,
+.why-card__title,
+.process-step__title,
+.hero__stat-num,
+.lead-stat-card__num {
+  font-family: var(--font-display);
 }
 
 /* ── Layout ───────────────────────────────────── */
@@ -113,10 +128,11 @@ body {
 }
 .section-title {
   font-size: clamp(1.8rem, 4vw, 2.6rem);
-  font-weight: 800;
+  font-weight: 900;
   color: var(--text);
-  line-height: 1.2;
+  line-height: 1.15;
   margin-bottom: 16px;
+  letter-spacing: -0.01em;
 }
 .section-sub {
   font-size: 1.1rem;
@@ -353,12 +369,12 @@ body {
   margin-bottom: 28px;
 }
 .hero__title {
-  font-size: clamp(2.8rem, 7vw, 5rem);
+  font-size: clamp(3rem, 7.5vw, 5.5rem);
   font-weight: 900;
   color: var(--white);
-  line-height: 1.1;
+  line-height: 1.05;
   margin-bottom: 24px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.025em;
 }
 .hero__sub {
   font-size: clamp(1rem, 2.5vw, 1.2rem);
@@ -677,49 +693,103 @@ body {
   margin-top: 2px;
 }
 
-/* ── Comparison ───────────────────────────────── */
-.comparison-table-wrap {
-  overflow-x: auto;
-  border-radius: var(--radius-lg);
-  box-shadow: var(--shadow-md);
-  border: 1px solid var(--border);
+/* ── Comparison redesign ──────────────────────── */
+.comp-card {
+  background: #fff;
+  border-radius: 24px;
+  box-shadow: 0 4px 48px rgba(11,62,169,0.13);
+  overflow: hidden;
+  border: 1px solid rgba(11,62,169,0.08);
+  max-width: 900px;
+  margin: 0 auto;
 }
-.comparison-table {
+
+.comp-table {
   width: 100%;
   border-collapse: collapse;
-  background: var(--bg-card);
   direction: rtl;
+  table-layout: fixed;
 }
-.comparison-table th {
-  padding: 18px 24px;
+
+/* Column widths */
+.comp-table colgroup col:first-child,
+.comp-table colgroup col:last-child { width: 22%; }
+.comp-table colgroup col:nth-child(2) { width: 56%; }
+
+/* Header cells */
+.comp-th {
+  padding: 22px 20px;
   font-weight: 700;
+  font-size: 1rem;
+  font-family: var(--font-display);
+  text-align: center;
+}
+.comp-th--regular {
+  background: #fff0f0;
+  color: #dc2626;
+}
+.comp-th--feature {
+  background: #f1f5ff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  text-align: center;
+}
+.comp-th--us {
+  background: #eff6ff;
+  color: var(--blue);
+}
+.comp-th-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+/* Data rows */
+.comp-row { border-bottom: 1px solid #e5e7eb; }
+.comp-row:last-child { border-bottom: none; }
+.comp-row:nth-child(even) td { background: #f9fafb; }
+
+.comp-td {
+  padding: 15px 16px;
   font-size: 0.95rem;
-  background: var(--blue);
-  color: var(--white);
-}
-.comparison-table th:first-child {
-  border-radius: 0 var(--radius-lg) 0 0;
-}
-.comparison-table th:last-child {
-  border-radius: var(--radius-lg) 0 0 0;
-}
-.comparison-table__col { text-align: center; }
-.comparison-table__col--us {
-  background: rgba(255,195,40,0.15);
-  color: #111;
-}
-.comparison-table__feature {
-  text-align: right;
-  padding-right: 24px;
-}
-.comparison-table td {
-  padding: 14px 24px;
-  font-size: 0.95rem;
-  border-bottom: 1px solid var(--border);
   color: var(--text);
+  vertical-align: middle;
 }
-.comparison-table__val { text-align: center; }
-.row--even td { background: rgba(11,62,169,0.03); }
+.comp-td--icon {
+  text-align: center;
+  padding: 15px 10px;
+}
+.comp-td--label {
+  text-align: center;
+  font-weight: 500;
+  line-height: 1.45;
+  padding: 15px 20px;
+}
+
+/* Icon colors */
+.comp-icon--blue  { color: var(--blue); display: block; margin: 0 auto; }
+.comp-icon--red   { color: #dc2626; display: block; margin: 0 auto; }
+
+@media (max-width: 768px) {
+  .comp-th { padding: 16px 10px; font-size: 0.88rem; }
+  .comp-th-inner { flex-direction: column; gap: 3px; }
+  .comp-th-inner span { font-size: 0.78rem; }
+  .comp-td { padding: 13px 8px; font-size: 0.88rem; }
+  .comp-td--label { padding: 13px 12px; }
+}
+
+@media (max-width: 480px) {
+  .comp-card { border-radius: 16px; }
+  .comp-th { padding: 12px 6px; }
+  .comp-th-inner span { display: none; }
+  .comp-th-inner { gap: 0; }
+  .comp-td { padding: 12px 4px; font-size: 0.82rem; }
+  .comp-td--label { padding: 12px 10px; font-size: 0.82rem; }
+}
 
 /* ── Lead Section ─────────────────────────────── */
 .lead-section {
@@ -1074,11 +1144,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
   .testimonials__grid { grid-template-columns: 1fr; gap: 16px; }
   .testimonial-card { padding: 28px 22px; }
 
-  /* Comparison */
-  .comparison-table-wrap { border-radius: var(--radius); }
-  .comparison-table th, .comparison-table td { padding: 12px 14px; font-size: 0.88rem; }
-  .comparison-table th:first-child,
-  .comparison-table th:last-child { border-radius: 0; }
+  /* Comparison — handled in comp-* block above */
 
   /* Lead */
   .lead-section { grid-template-columns: 1fr; gap: 36px; }
@@ -1115,9 +1181,7 @@ html, body { overflow-x: hidden; max-width: 100%; }
   /* Pricing badge repositioning on very small screens */
   .pricing-card__badge { font-size: 0.72rem; padding: 4px 14px; }
 
-  /* Comparison table — make feature column smaller */
-  .comparison-table__feature { font-size: 0.82rem; padding-right: 12px; padding-left: 6px; }
-  .comparison-table th, .comparison-table td { padding: 10px 10px; }
+  /* Comparison — handled in comp-* block above */
 
   /* Contact info */
   .contact-info__item { padding: 14px 16px; }

@@ -3,7 +3,7 @@ import { motion, useInView, AnimatePresence } from 'framer-motion'
 import {
   Target, BarChart2, TrendingUp, Users, CheckCircle, Phone, Mail,
   ArrowLeft, Star, Zap, Shield, Eye, Handshake, DollarSign, Rocket,
-  ChevronDown, Menu, X, MessageCircle
+  ChevronDown, Menu, X, MessageCircle, AlertTriangle
 } from 'lucide-react'
 import './App.css'
 
@@ -450,28 +450,40 @@ function Comparison() {
           <span className="section-label">השוואה</span>
           <h2 className="section-title">טל רוט לעומת קמפיינר רגיל</h2>
         </motion.div>
-        <motion.div variants={fadeUp} className="comparison-table-wrap">
-          <table className="comparison-table">
+        <motion.div variants={fadeUp} className="comp-card">
+          <table className="comp-table">
+            <colgroup>
+              <col />
+              <col />
+              <col />
+            </colgroup>
             <thead>
               <tr>
-                <th className="comparison-table__feature">מה מקבלים</th>
-                <th className="comparison-table__col comparison-table__col--us">טל רוט</th>
-                <th className="comparison-table__col">קמפיינר רגיל</th>
+                {/* RTL: first col in DOM = rightmost visually = קמפיינר רגיל */}
+                <th className="comp-th comp-th--regular">
+                  <div className="comp-th-inner">
+                    <AlertTriangle size={20} />
+                    <span>קמפיינר רגיל</span>
+                  </div>
+                </th>
+                <th className="comp-th comp-th--feature">מה מקבלים</th>
+                <th className="comp-th comp-th--us">
+                  <div className="comp-th-inner">
+                    <CheckCircle size={20} />
+                    <span>טל רוט</span>
+                  </div>
+                </th>
               </tr>
             </thead>
             <tbody>
               {compRows.map(([label, us, them], i) => (
-                <tr key={i} className={i % 2 === 0 ? 'row--even' : ''}>
-                  <td className="comparison-table__feature">{label}</td>
-                  <td className="comparison-table__val">
-                    {us
-                      ? <CheckCircle size={20} color="#22c55e" />
-                      : <X size={20} color="#ef4444" />}
+                <tr key={i} className="comp-row">
+                  <td className="comp-td comp-td--icon">
+                    <AlertTriangle size={22} className="comp-icon--red" />
                   </td>
-                  <td className="comparison-table__val">
-                    {them
-                      ? <CheckCircle size={20} color="#22c55e" />
-                      : <X size={20} color="#ef4444" />}
+                  <td className="comp-td comp-td--label">{label}</td>
+                  <td className="comp-td comp-td--icon">
+                    <CheckCircle size={22} className="comp-icon--blue" />
                   </td>
                 </tr>
               ))}
